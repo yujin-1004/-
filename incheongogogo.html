@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>인천 여행 취향 밸런스 게임</title>
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        p.subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .screen {
+            display: none;
+        }
+        .active {
+            display: block;
+        }
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        .balance-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .option-btn {
+            background-color: #ffffff;
+            border: 3px solid #e2e8f0;
+            padding: 25px 20px;
+            font-size: 18px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            color: #2d3748;
+        }
+        .option-btn:hover {
+            border-color: #3182ce;
+            background-color: #ebf8ff;
+            transform: scale(1.02);
+        }
+        .vs {
+            font-weight: bold;
+            color: #e53e3e;
+            font-size: 20px;
+            margin: 5px 0;
+        }
+        .result-title {
+            font-size: 24px;
+            color: #e53e3e;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .result-desc {
+            font-size: 15px;
+            color: #4a5568;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .result-course {
+            background-color: #f7fafc;
+            border-left: 5px solid #3182ce;
+            padding: 20px;
+            text-align: left;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+        .result-course li {
+            margin-bottom: 10px;
+            font-size: 16px;
+            color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="main-screen" class="screen active">
+        <h1>인천 여행 밸런스 게임 ✈️</h1>
+        <p class="subtitle">딱 4개의 질문으로 나에게 꼭 맞는 인천 여행 스팟을 찾아보세요!</p>
+        <button class="btn" onclick="startGame()">시작하기</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <h1 id="question-title">질문</h1>
+        <p class="subtitle" id="question-progress">1 / 4</p>
+        <div class="balance-container">
+            <button class="option-btn" id="optionA" onclick="selectOption('A')">선택지 A</button>
+            <div class="vs">VS</div>
+            <button class="option-btn" id="optionB" onclick="selectOption('B')">선택지 B</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <p style="font-size: 14px; color: #7f8c8d; margin: 0;">당신의 여행 스타일은?</p>
+        <div class="result-title" id="result-tag">유형 타이틀</div>
+        <p class="result-desc" id="result-desc">유형 설명이 들어갑니다.</p>
+        
+        <hr style="border: 0; height: 1px; background: #e2e8f0; margin: 20px 0;">
+        
+        <h2 style="font-size: 18px; color: #2c3e50; text-align: left; margin: 0 0 10px 0;">추천 인천 여행 스팟 🗺️</h2>
+        <div class="result-course">
+            <ul id="course-list">
+                </ul>
+        </div>
+        <button class="btn" onclick="restartGame()">다시 테스트하기</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            title: "내가 선호하는 여행지는?",
+            optionA: "인천 송도 센트럴파크 (인공물)",
+            optionB: "인천 소래습지생태공원 (자연물)"
+        },
+        {
+            title: "내가 가보고 싶은 여행지는?",
+            optionA: "인천 차이나타운 (핫플레이스)",
+            optionB: "인천 신포동 골목 (로컬플레이스)"
+        },
+        {
+            title: "어디로 떠나고 싶나요?",
+            optionA: "을왕리 해수욕장 (바다 선호)",
+            optionB: "강화도 보문사 (산 선호)"
+        },
+        {
+            title: "여행 중, 오늘의 식사는 어디?",
+            optionA: "국수화 (맛집 식사)",
+            optionB: "홍두병 (길거리 음식)"
+        }
+    ];
+
+    let currentIdx = 0;
+    let userSelections = [];
+    let scoreA = 0; // A(인공/핫플/바다/맛집) 선택 횟수 count
+
+    function startGame() {
+        switchScreen('main-screen', 'game-screen');
+        currentIdx = 0;
+        userSelections = [];
+        scoreA = 0;
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById('question-title').innerText = q.title;
+        document.getElementById('question-progress').innerText = `${currentIdx + 1} / ${questions.length}`;
+        document.getElementById('optionA').innerText = q.optionA;
+        document.getElementById('optionB').innerText = q.optionB;
+    }
+
+    function selectOption(choice) {
+        const q = questions[currentIdx];
+        const selectedPlace = choice === 'A' ? q.optionA.split(" (")[0] : q.optionB.split(" (")[0];
+        userSelections.push(selectedPlace);
+
+        if (choice === 'A') {
+            scoreA++;
+        }
+
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        switchScreen('game-screen', 'result-screen');
+        
+        // 1. 코스 리스트 출력
+        const courseList = document.getElementById('course-list');
+        courseList.innerHTML = '';
+        userSelections.forEach((place, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<strong>${index + 1}스팟:</strong> ${place}`;
+            courseList.appendChild(li);
+        });
+
+        // 2. 선택 조합(scoreA)에 따른 유형 이름과 설명 매칭
+        const tagElement = document.getElementById('result-tag');
+        const descElement = document.getElementById('result-desc');
+
+        if (scoreA === 4 || scoreA === 3) {
+            // 인공물, 핫플레이스, 바다 등을 주로 선택한 경우
+            tagElement.innerText = "🎉 북적북적 트렌드 세터 유형";
+            descElement.innerText = "당신은 화려한 랜드마크와 사람들의 생기로 가득 찬 핫플레이스를 사랑하는 에너지 넘치는 여행자군요! 탁 트인 풍경과 트렌디한 감성을 즐기기에 완벽한 코스입니다.";
+        } else if (scoreA === 2) {
+            // 딱 반반 섞인 경우
+            tagElement.innerText = "⚖️ 알짜배기 모아모아 여행러";
+            descElement.innerText = "유명한 핫플도 놓칠 수 없고, 조용한 감성도 포기할 수 없죠! 도시의 세련됨과 숨겨진 골목 감성을 모두 챙긴 알찬 밸런스 코스입니다.";
+        } else if (scoreA === 1) {
+            // 자연, 로컬 위주로 치우친 경우
+            tagElement.innerText = "☕ 고즈넉한 로컬 탐험가 유형";
+            descElement.innerText = "북적이는 곳보다는 지역 고유의 냄새가 나는 골목길과 소박한 매력을 좋아하는 여행자군요. 여유롭고 깊이 있는 대화가 어울리는 코스입니다.";
+        } else {
+            // scoreA === 0 (전부 B를 선택한 경우)
+            tagElement.innerText = "🌿 유유자적 힐링 자연인 유형";
+            descElement.innerText = "도심의 소음에서 벗어나 자연이 주는 아늑함과 평화로움을 완벽하게 즐길 줄 아는 자연 친화적 여행자입니다. 마음의 정화가 필요할 때 최고의 선택입니다.";
+        }
+    }
+
+    function restartGame() {
+        switchScreen('result-screen', 'main-screen');
+    }
+
+    function switchScreen(hideId, showId) {
+        document.getElementById(hideId).classList.remove('active');
+        document.getElementById(showId).classList.add('active');
+    }
+</script>
+
+</body>
+</html>
